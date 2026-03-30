@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>VoiceVault — Student Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Permissions-Policy" content="camera=*, microphone=*">
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+    --bg-gradient: radial-gradient(circle at top right, #1e293b, #0f172a);
+    --box-bg: rgba(30, 41, 59, 0.75);
+    --theme-color-1: #38bdf8;
+    --theme-color-2: #818cf8;
+    --btn-grad-1: #0284c7;
+    --btn-grad-2: #2563eb;
+    --btn-hover-1: #0369a1;
+    --btn-hover-2: #1d4ed8;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --input-bg: rgba(15, 23, 42, 0.6);
+    --blob-1: #38bdf8;
+    --blob-2: #818cf8;
+}
+[data-theme="cyber"] {
+    --bg-gradient: radial-gradient(circle at bottom left, #18181b, #09090b);
+    --box-bg: rgba(24, 24, 27, 0.85);
+    --theme-color-1: #d946ef; --theme-color-2: #8b5cf6;
+    --btn-grad-1: #c026d3; --btn-grad-2: #7c3aed;
+    --btn-hover-1: #a21caf; --btn-hover-2: #6d28d9;
+    --text-primary: #ffffff; --text-secondary: #a1a1aa;
+    --input-bg: rgba(9, 9, 11, 0.8);
+    --blob-1: #d946ef; --blob-2: #8b5cf6;
+}
+[data-theme="nature"] {
+    --bg-gradient: radial-gradient(circle at top, #064e3b, #022c22);
+    --box-bg: rgba(6, 78, 59, 0.6);
+    --theme-color-1: #34d399; --theme-color-2: #10b981;
+    --btn-grad-1: #059669; --btn-grad-2: #047857;
+    --btn-hover-1: #047857; --btn-hover-2: #064e3b;
+    --text-primary: #ecfdf5; --text-secondary: #a7f3d0;
+    --input-bg: rgba(2, 44, 34, 0.7);
+    --blob-1: #34d399; --blob-2: #10b981;
+}
+[data-theme="sunset"] {
+    --bg-gradient: radial-gradient(circle at center, #450a0a, #2e020d);
+    --box-bg: rgba(69, 10, 10, 0.7);
+    --theme-color-1: #fb923c; --theme-color-2: #f43f5e;
+    --btn-grad-1: #ea580c; --btn-grad-2: #e11d48;
+    --btn-hover-1: #c2410c; --btn-hover-2: #be123c;
+    --text-primary: #fff7ed; --text-secondary: #ffedd5;
+    --input-bg: rgba(46, 2, 13, 0.8);
+    --blob-1: #fb923c; --blob-2: #f43f5e;
+}
+
+* { box-sizing: border-box; transition: background 0.5s ease, color 0.5s ease, box-shadow 0.5s ease; }
+
+body {
+    font-family: 'Inter', sans-serif; background: var(--bg-gradient); color: var(--text-primary);
+    display: flex; flex-direction: column; min-height: 100vh;
+    margin: 0; padding: 0; overflow-x: hidden;
+}
+
+/* ── COLLEGE HEADER ── */
+.college-header {
+    width: 100%; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    padding: 18px 32px; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12); position: relative; z-index: 100;
+    flex-wrap: wrap; gap: 14px; border-bottom: 3px solid #ea580c;
+}
+.college-brand { display: flex; align-items: center; gap: 16px; }
+.college-logo {
+    display: flex; align-items: center; gap: 0; position: relative;
+}
+.college-logo-icon {
+    width: 60px; height: 60px; border-radius: 14px; position: relative;
+    background: linear-gradient(145deg, #1e293b, #334155);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 900; color: white; font-family: 'Inter', sans-serif;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    overflow: hidden;
+}
+.college-logo-icon::before {
+    content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 8px;
+    background: linear-gradient(180deg, #ea580c, #f59e0b);
+}
+.college-logo-icon::after {
+    content: ''; position: absolute; left: 8px; top: 50%; width: 10px; height: 10px;
+    border-radius: 50%; background: #f59e0b; transform: translateY(-50%);
+}
+.college-name-group { display: flex; flex-direction: column; }
+.college-main-name {
+    font-size: 26px; font-weight: 900; color: #1e293b; margin: 0; letter-spacing: 2px;
+    font-family: 'Inter', sans-serif; line-height: 1;
+}
+.college-main-name .r-orange { color: #ea580c; }
+.college-dept-name {
+    font-size: 13px; font-weight: 700; color: #0284c7; letter-spacing: 4px;
+    text-transform: uppercase; margin-top: 3px; padding: 3px 0;
+    border-bottom: 3px solid #0284c7; display: inline-block;
+}
+.college-address {
+    font-size: 10px; color: #64748b; margin-top: 5px; font-weight: 500; letter-spacing: 0.3px;
+}
+.college-autonomous {
+    font-size: 12px; font-weight: 700; color: #64748b; letter-spacing: 5px;
+    text-transform: uppercase; margin-top: 2px;
+}
+.college-accreditations { text-align: right; max-width: 380px; }
+.college-accreditations .acc-line { font-size: 11px; color: #475569; font-weight: 500; line-height: 1.8; }
+.college-accreditations .acc-highlight { color: #ea580c; font-weight: 800; }
+.college-accreditations .acc-bold { color: #1e293b; font-weight: 700; }
+.acc-title { font-size: 11px; font-weight: 800; color: #1e293b; letter-spacing: 1px; text-transform: uppercase; }
+.acc-badges { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; flex-wrap: wrap; }
+.naac-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: linear-gradient(135deg, #059669, #10b981); color: white;
+    padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    letter-spacing: 0.5px; box-shadow: 0 2px 8px rgba(5,150,105,0.3);
+}
+.nba-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: linear-gradient(135deg, #0284c7, #0369a1); color: white;
+    padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    letter-spacing: 0.5px; box-shadow: 0 2px 8px rgba(2,132,199,0.3);
+}
+.iso-badge {
+    display: inline-flex; align-items: center;
+    background: linear-gradient(135deg, #7c3aed, #6d28d9); color: white;
+    padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    box-shadow: 0 2px 8px rgba(124,58,237,0.3);
+}
+
+/* ── VOICEVAULT STRIP ── */
+.vv-strip {
+    width: 100%; padding: 8px 32px; display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border-bottom: 2px solid rgba(56,189,248,0.2); z-index: 99;
+}
+.vv-strip .vv-title {
+    font-size: 13px; font-weight: 800; letter-spacing: 3px;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.vv-strip .vv-tag { font-size: 10px; color: #64748b; font-weight: 600; letter-spacing: 1px; }
+
+/* ── MAIN CONTENT ── */
+.main-content {
+    flex: 1; display: flex; justify-content: center; align-items: center;
+    padding: 30px 20px; position: relative;
+}
+
+/* ── GOLD FOOTER ── */
+.gold-footer {
+    width: 100%; padding: 12px 20px; text-align: center;
+    background: linear-gradient(135deg, #d97706, #f59e0b);
+    color: white; font-size: 12px; font-weight: 600; letter-spacing: 0.5px;
+    box-shadow: 0 -2px 10px rgba(217,119,6,0.3);
+}
+
+/* ── SPLASH ── */
+.splash-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #0f172a;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+.splash-overlay.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.splash-icon { font-size: 72px; margin-bottom: 20px; animation: splashBounce 1.2s ease-in-out infinite; }
+@keyframes splashBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-15px) scale(1.05); } }
+.splash-name {
+    font-size: 38px; font-weight: 900; letter-spacing: 3px;
+    background: linear-gradient(135deg, var(--theme-color-1), var(--theme-color-2));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    opacity: 0; animation: fadeUp 0.8s 0.3s ease forwards;
+}
+.splash-subtitle { font-size: 14px; color: rgba(255,255,255,0.4); margin-top: 8px; letter-spacing: 4px; text-transform: uppercase; opacity: 0; animation: fadeUp 0.8s 0.6s ease forwards; }
+.splash-loader { width: 180px; height: 3px; background: rgba(255,255,255,0.08); border-radius: 3px; margin-top: 40px; overflow: hidden; }
+.splash-loader-bar { width: 0; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--theme-color-1), var(--theme-color-2)); animation: loadBar 2s ease forwards; }
+@keyframes loadBar { to { width: 100%; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── PARTICLES ── */
+.particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.particle { position: absolute; border-radius: 50%; opacity: 0; animation: particleFloat linear infinite; }
+@keyframes particleFloat { 0% { opacity: 0; transform: translateY(100vh) scale(0); } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10vh) scale(1); } }
+
+/* ── TOASTS ── */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; }
+.toast { padding: 14px 24px; border-radius: 12px; font-size: 14px; font-weight: 500; animation: toastSlide 0.4s ease forwards; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 30px rgba(0,0,0,0.4); min-width: 260px; display: flex; align-items: center; gap: 10px; }
+.toast.success { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
+.toast.error { background: rgba(239, 68, 68, 0.2); color: #f87171; border-color: rgba(239, 68, 68, 0.3); }
+.toast.info { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.3); }
+.toast.out { animation: toastOut 0.4s ease forwards; }
+@keyframes toastSlide { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes toastOut { to { opacity: 0; transform: translateX(50px); } }
+
+/* ── CONFETTI ── */
+.confetti-piece { position: fixed; z-index: 9998; top: -10px; width: 10px; height: 10px; opacity: 0; pointer-events: none; }
+@keyframes confettiFall { 0% { opacity: 1; transform: translateY(0) rotate(0deg); } 100% { opacity: 0; transform: translateY(100vh) rotate(720deg); } }
+
+/* ── CELEBRATION OVERLAY ── */
+.celebration-overlay {
+    position: fixed; inset: 0; z-index: 9000;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(12px);
+    display: flex; justify-content: center; align-items: center;
+    opacity: 0; visibility: hidden; transition: all 0.4s ease;
+}
+.celebration-overlay.visible { opacity: 1; visibility: visible; }
+.celebration-box {
+    text-align: center; padding: 50px 60px;
+    background: rgba(30, 41, 59, 0.9); border-radius: 24px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+    animation: celebScale 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    max-width: 480px; width: 90%;
+}
+@keyframes celebScale { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+.celeb-icon { font-size: 80px; margin-bottom: 16px; animation: celebBounce 0.6s ease-in-out infinite alternate; }
+@keyframes celebBounce { from { transform: scale(1); } to { transform: scale(1.15); } }
+.celeb-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+.celeb-title.positive { background: linear-gradient(135deg, #34d399, #10b981); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.celeb-title.negative { background: linear-gradient(135deg, #f87171, #ef4444); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.celeb-msg { font-size: 15px; color: var(--text-secondary); margin-bottom: 28px; line-height: 1.6; }
+.celeb-close { padding: 12px 32px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; width: auto; }
+.celeb-close.positive { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+.celeb-close.negative { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+.celeb-close:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+
+/* ── BLOBS ── */
+.blob { position: absolute; border-radius: 50%; filter: blur(80px); z-index: -1; animation: drift 10s infinite alternate; }
+.blob-1 { width: 350px; height: 350px; background: var(--blob-1); top: -100px; left: -100px; opacity: 0.15; }
+.blob-2 { width: 450px; height: 450px; background: var(--blob-2); bottom: -150px; right: -100px; opacity: 0.1; animation-duration: 12s; }
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, -40px) scale(1.1); } }
+
+/* ── THEME SELECTOR ── */
+.theme-selector { position: fixed; bottom: 60px; right: 20px; display: flex; gap: 12px; background: rgba(0,0,0,0.4); padding: 10px 15px; border-radius: 30px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); z-index: 100; }
+.theme-btn { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s; }
+.theme-btn:hover { transform: scale(1.2); }
+.theme-btn.active { border-color: white; box-shadow: 0 0 10px rgba(255,255,255,0.5); }
+
+/* ── BOX ── */
+.box {
+    background: var(--box-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    padding: 40px; width: 100%; max-width: 420px; border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.1);
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    position: relative; z-index: 1;
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(40px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+h2 { margin-top: 0; margin-bottom: 28px; font-size: 28px; font-weight: 700; text-align: center; background: linear-gradient(to right, var(--theme-color-1), var(--theme-color-2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+#portal { max-width: 750px; padding: 50px; border-radius: 24px; }
+.portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.full-width { grid-column: 1 / -1; }
+
+label { display: block; font-size: 14px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+input, select, textarea { width: 100%; padding: 16px; margin-bottom: 24px; background: var(--input-bg); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; color: var(--text-primary); font-family: inherit; font-size: 15px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--theme-color-1); box-shadow: 0 0 0 4px rgba(255,255,255,0.05), inset 0 2px 4px rgba(0,0,0,0.1); background: rgba(0, 0, 0, 0.2); }
+input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, 0.3); }
+textarea { resize: vertical; min-height: 140px; }
+
+button { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--btn-grad-1), var(--btn-grad-2)); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); letter-spacing: 0.5px; position: relative; overflow: hidden; }
+button:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.4); background: linear-gradient(135deg, var(--btn-hover-1), var(--btn-hover-2)); }
+button:active { transform: translateY(1px); }
+
+.ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.3); transform: scale(0); animation: rippleAnim 0.6s ease-out; pointer-events: none; }
+@keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+p#msg, p#result { text-align: center; margin-top: 20px; margin-bottom: 0; font-size: 14px; color: var(--text-secondary); font-weight: 500; min-height: 20px; }
+.hidden { display: none !important; }
+
+/* ── PORTAL HEADER ── */
+.portal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.portal-header .greeting { font-size: 14px; color: var(--text-secondary); }
+.portal-header .greeting strong { background: linear-gradient(135deg, var(--theme-color-1), var(--theme-color-2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; }
+.logout-btn { padding: 8px 18px; font-size: 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); width: auto; box-shadow: none; }
+.logout-btn:hover { background: rgba(239, 68, 68, 0.2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15); }
+
+/* ── STATS BAR ── */
+.stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+.stat-mini { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; text-align: center; }
+.stat-mini .num { font-size: 24px; font-weight: 800; color: var(--theme-color-1); }
+.stat-mini .lbl { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+/* ── REPORT CARDS ── */
+.report-card { background: rgba(255, 255, 255, 0.05); border-radius: 14px; padding: 20px; margin-bottom: 15px; border-left: 5px solid var(--theme-color-1); animation: slideUp 0.4s ease forwards; position: relative; overflow: hidden; }
+.report-card.color-green { border-left-color: #10b981; }
+.report-card.color-red { border-left-color: #ef4444; }
+.report-card.color-grey { border-left-color: #64748b; }
+.report-card.color-yellow { border-left-color: #f59e0b; }
+.report-card.color-blue { border-left-color: #38bdf8; }
+.report-card.color-purple { border-left-color: #a78bfa; }
+
+.report-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.report-type-tag { padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.tag-complaint { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+.tag-suggestion { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; }
+.tag-appreciation { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+.report-time { font-size: 11px; color: rgba(255,255,255,0.3); }
+
+.report-status { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.status-block { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.3px; }
+
+.positive { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+.negative { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+.pending-tag { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+.timeout { background: rgba(100, 116, 139, 0.3); color: #cbd5e1; border: 1px solid rgba(100, 116, 139, 0.4); }
+.trust-lost-tag { background: rgba(127, 29, 29, 0.4); color: #fca5a5; border: 1px solid rgba(127, 29, 29, 0.6); }
+.reviewing-tag { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.3); }
+.solved-tag { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+.accepted-tag { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+.rejected-tag { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+/* ── LIVE PULSE for staff is reviewing ── */
+.live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; animation: pulse 1.5s ease-in-out infinite; }
+.live-dot.green { background: #10b981; }
+.live-dot.yellow { background: #f59e0b; }
+.live-dot.red { background: #ef4444; }
+.live-dot.blue { background: #38bdf8; }
+.live-dot.purple { background: #a78bfa; }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+
+.trust-btn { width: auto; padding: 8px 16px; background: linear-gradient(135deg, #7f1d1d, #450a0a); font-size: 12px; border-radius: 8px; box-shadow: none; margin-top: 8px; }
+.trust-btn:hover { background: linear-gradient(135deg, #991b1b, #7f1d1d); box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3); }
+.resend-btn { width: auto; padding: 8px 16px; background: linear-gradient(135deg, #0369a1, #0284c7); font-size: 12px; border-radius: 8px; box-shadow: none; margin-top: 8px; }
+.resend-btn:hover { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
+.timeout-msg { font-size: 14px; color: #94a3b8; margin-top: 6px; font-style: italic; }
+.page-icon { font-size: 40px; text-align: center; margin-bottom: 10px; display: block; }
+
+/* ── TYPING CURSOR ── */
+.typing-cursor { display: inline-block; width: 2px; height: 28px; background: var(--theme-color-1); margin-left: 4px; animation: blink 0.8s infinite; vertical-align: middle; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+option { background: #1e293b; color: #f8fafc; }
+
+/* ── SECTION LABEL ── */
+.section-label { font-size: 16px; font-weight: 700; color: var(--text-secondary); margin-bottom: 16px; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+.section-label .badge { background: rgba(255,255,255,0.08); padding: 2px 10px; border-radius: 8px; font-size: 12px; }
+
+/* ── EVIDENCE CAPTURE ── */
+.evidence-section { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+.evidence-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.evidence-title { font-size: 15px; font-weight: 700; color: var(--theme-color-1); display: flex; align-items: center; gap: 8px; }
+.evidence-toggle { padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: var(--text-secondary); cursor: pointer; width: auto; box-shadow: none; transition: all 0.2s ease; }
+.evidence-toggle:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); transform: none; box-shadow: none; }
+.evidence-toggle.active { background: linear-gradient(135deg, var(--btn-grad-1), var(--btn-grad-2)); color: white; border-color: transparent; }
+
+.cam-container { display: none; flex-direction: column; gap: 14px; animation: slideUp 0.4s ease; }
+.cam-container.open { display: flex; }
+
+.cam-preview { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 16/9; }
+.cam-preview video { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+.cam-preview .no-cam { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: rgba(255,255,255,0.3); font-size: 14px; gap: 8px; }
+.cam-preview .no-cam span { font-size: 40px; }
+
+.rec-indicator { position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: rgba(239, 68, 68, 0.85); color: white; font-size: 11px; font-weight: 700; animation: pulse 1s ease-in-out infinite; z-index: 2; }
+.rec-indicator .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: white; }
+
+.rec-timer { position: absolute; top: 12px; right: 12px; padding: 4px 10px; border-radius: 6px; background: rgba(0,0,0,0.6); color: white; font-size: 12px; font-weight: 700; font-family: monospace; z-index: 2; letter-spacing: 1px; }
+
+.cam-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.cam-btn { flex: 1; min-width: 100px; padding: 12px 16px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s ease; }
+.cam-btn:hover { transform: translateY(-2px); }
+.cam-btn.photo { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+.cam-btn.photo:hover { background: rgba(56, 189, 248, 0.35); box-shadow: 0 4px 15px rgba(56, 189, 248, 0.2); }
+.cam-btn.record { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+.cam-btn.record:hover { background: rgba(239, 68, 68, 0.35); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2); }
+.cam-btn.record.recording { background: rgba(239, 68, 68, 0.5); border-color: #ef4444; animation: pulse 1.5s ease-in-out infinite; }
+.cam-btn.stop { background: rgba(100, 116, 139, 0.3); color: #cbd5e1; border: 1px solid rgba(100, 116, 139, 0.4); }
+.cam-btn.upload { background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+.cam-btn.upload:hover { background: rgba(251, 191, 36, 0.35); box-shadow: 0 4px 15px rgba(251, 191, 36, 0.2); }
+
+.captured-gallery { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.captured-item { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px; animation: slideUp 0.3s ease; }
+.captured-thumb { width: 80px; height: 55px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; }
+.captured-thumb:hover { border-color: var(--theme-color-1); transform: scale(1.05); }
+.captured-info { flex: 1; }
+.captured-info .cap-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.captured-info .cap-size { font-size: 11px; color: var(--text-muted, #64748b); margin-top: 2px; }
+.cap-actions { display: flex; gap: 6px; }
+.cap-btn { padding: 6px 12px; border-radius: 8px; border: none; font-size: 11px; font-weight: 700; cursor: pointer; width: auto; box-shadow: none; transition: all 0.2s ease; }
+.cap-btn:hover { transform: translateY(-1px); box-shadow: none; }
+.cap-btn.download { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+.cap-btn.delete { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); }
+
+/* ── EVIDENCE LIGHTBOX ── */
+.evidence-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+.evidence-lightbox.visible { display: flex; }
+.evidence-lightbox img { max-width: 90%; max-height: 85vh; border-radius: 12px; box-shadow: 0 0 60px rgba(0,0,0,0.5); }
+.evidence-lightbox .close-lb { position: absolute; top: 20px; right: 24px; font-size: 32px; color: white; cursor: pointer; background: rgba(255,255,255,0.1); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; }
+
+/* ── EVIDENCE IN REPORT CARDS ── */
+.evidence-strip { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.evidence-strip img { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); cursor: pointer; transition: all 0.2s ease; }
+.evidence-strip img:hover { border-color: #38bdf8; transform: scale(1.1); box-shadow: 0 4px 12px rgba(56,189,248,0.3); }
+.evidence-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; background: rgba(56,189,248,0.15); color: #7dd3fc; margin-left: 8px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+    .college-header { flex-direction: column; align-items: flex-start; gap: 16px; padding: 16px 20px; }
+    .college-accreditations { text-align: left; max-width: 100%; border-top: 1px solid rgba(0,0,0,0.1); padding-top: 12px; width: 100%; }
+    .acc-badges { justify-content: flex-start; }
+}
+@media (max-width: 480px) {
+    .college-logo-icon { width: 45px; height: 45px; font-size: 24px; }
+    .college-main-name { font-size: 18px; }
+    .college-dept-name { font-size: 10px; }
+    .college-address { font-size: 8px; }
+    .naac-badge, .nba-badge, .iso-badge { font-size: 9px; padding: 3px 8px; }
+    .vv-strip { flex-direction: column; text-align: center; gap: 6px; padding: 10px 16px; }
+}
+@media (max-width: 600px) { .portal-grid { grid-template-columns: 1fr; } #portal { padding: 24px; } .stats-bar { grid-template-columns: 1fr; } .cam-controls { flex-direction: column; } .evidence-lightbox img { max-width: 98%; } }
+</style>
+
+</head>
+
+<body>
+
+<!-- SPLASH -->
+<div class="splash-overlay" id="splashOverlay">
+    <div class="splash-icon">🗣️</div>
+    <div class="splash-name">VOICEVAULT</div>
+    <div class="splash-subtitle">Ramachandra College of Engineering</div>
+    <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+</div>
+
+<!-- PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- CELEBRATION / REJECTION OVERLAY -->
+<div class="celebration-overlay" id="celebOverlay">
+    <div class="celebration-box" id="celebBox">
+        <div class="celeb-icon" id="celebIcon">🎉</div>
+        <div class="celeb-title positive" id="celebTitle">Congratulations!</div>
+        <div class="celeb-msg" id="celebMsg">Your report has been resolved!</div>
+        <button class="celeb-close positive" id="celebClose" onclick="closeCelebration()">Got It!</button>
+    </div>
+</div>
+
+<!-- COLLEGE HEADER -->
+<header class="college-header">
+    <div class="college-brand">
+        <div class="college-logo">
+            <div class="college-logo-icon">R</div>
+        </div>
+        <div class="college-name-group">
+            <div class="college-main-name"><span class="r-orange">R</span>AMACHANDRA</div>
+            <div class="college-dept-name">College of Engineering</div>
+            <div class="college-autonomous">A U T O N O M O U S</div>
+            <div class="college-address">NH-16 Bypass Road, Vatluru (V), Eluru - 534007, Eluru Dt., A.P.</div>
+        </div>
+    </div>
+    <div class="college-accreditations">
+        <div class="acc-line">Approved by <span class="acc-highlight">AICTE</span>, New Delhi</div>
+        <div class="acc-line">Permanently Affiliated to <span class="acc-highlight">JNTUK</span></div>
+        <div class="acc-line">Recognized by <span class="acc-highlight">UGC 2(f) & 12(B)</span></div>
+        <div class="acc-title">Accreditations</div>
+        <div class="acc-badges">
+            <span class="naac-badge">⭐ NAAC A+</span>
+            <span class="nba-badge">NBA (EEE, CIVIL, MECH, ECE & CSE)</span>
+            <span class="iso-badge">ISO 9001:2015</span>
+        </div>
+    </div>
+</header>
+
+<!-- VOICEVAULT STRIP -->
+<div class="vv-strip">
+    <span class="vv-title">🗣️ VOICEVAULT</span>
+    <span class="vv-tag">Student Grievance & Feedback Portal</span>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+<!-- BLOBS -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- THEME SELECTOR -->
+<div class="theme-selector">
+    <div class="theme-btn active" style="background: linear-gradient(135deg, #0ea5e9, #3b82f6);" onclick="setTheme('default')" title="Modern Blue"></div>
+    <div class="theme-btn" style="background: linear-gradient(135deg, #d946ef, #8b5cf6);" onclick="setTheme('cyber')" title="Neon Cyber"></div>
+    <div class="theme-btn" style="background: linear-gradient(135deg, #34d399, #10b981);" onclick="setTheme('nature')" title="Emerald Green"></div>
+    <div class="theme-btn" style="background: linear-gradient(135deg, #fb923c, #f43f5e);" onclick="setTheme('sunset')" title="Sunset Orange"></div>
+</div>
+
+<!-- ENTER STUDENT ID -->
+<div class="box" id="idBox">
+    <span class="page-icon">🎓</span>
+    <h2 id="welcomeTitle"></h2>
+    <label>Student Identity Verification</label>
+    <input id="studentID" placeholder="Example: 24ME1A4901" onkeydown="if(event.key==='Enter') checkID()">
+    <button onclick="checkID()">Verify Identity</button>
+    <p id="msg"></p>
+</div>
+
+<!-- LOGIN -->
+<div class="box hidden" id="loginBox">
+    <span class="page-icon">🔒</span>
+    <h2>Secure Login</h2>
+    <label>Student Password</label>
+    <input id="passkey" type="password" maxlength="8" placeholder="Enter your 8-digit password" onkeydown="if(event.key==='Enter') login()">
+    <button onclick="login()">Access Portal</button>
+</div>
+
+<!-- CREATE PASSWORD -->
+<div class="box hidden" id="createBox">
+    <span class="page-icon">🔑</span>
+    <h2>First Time Setup</h2>
+    <label>Staff Verification Code</label>
+    <input id="staffPass" type="password" placeholder="Enter provided authorization code" onkeydown="if(event.key==='Enter') document.getElementById('newPass').focus()">
+    <label>Create Vault Password</label>
+    <input id="newPass" type="password" maxlength="8" placeholder="Set a secure 8-digit password" onkeydown="if(event.key==='Enter') createPass()">
+    <button onclick="createPass()">Initialize Account</button>
+</div>
+
+<!-- STUDENT PORTAL -->
+<div class="box hidden" id="portal">
+    <div class="portal-header">
+        <div class="greeting">Welcome back, <strong id="greetId"></strong></div>
+        <button class="logout-btn" onclick="logoutStudent()">🚪 Logout</button>
+    </div>
+    <h2>🗣️ VoiceVault Dashboard</h2>
+
+    <div class="stats-bar">
+        <div class="stat-mini"><div class="num" id="statPending">0</div><div class="lbl">Pending</div></div>
+        <div class="stat-mini"><div class="num" id="statResolved">0</div><div class="lbl">Resolved</div></div>
+        <div class="stat-mini"><div class="num" id="statTotal">0</div><div class="lbl">Total</div></div>
+    </div>
+
+    <div class="portal-grid">
+        <div>
+            <label>Report Type</label>
+            <select id="type">
+                <option>Complaint</option>
+                <option>Suggestion</option>
+                <option>Appreciation</option>
+            </select>
+        </div>
+        <div>
+            <label>Severity Level</label>
+            <select id="level">
+                <option>Minor</option>
+                <option>Moderate</option>
+                <option>High</option>
+            </select>
+        </div>
+        <div class="full-width">
+            <label>Your Message</label>
+            <textarea id="message" placeholder="Provide detailed information regarding your submission..."></textarea>
+        </div>
+
+        <!-- EVIDENCE CAPTURE -->
+        <div class="full-width">
+            <div class="evidence-section">
+                <div class="evidence-header">
+                    <span class="evidence-title">📸 Evidence Capture</span>
+                    <button class="evidence-toggle" id="evidenceToggle" onclick="toggleEvidence()">Open Camera</button>
+                </div>
+                <div class="cam-container" id="camContainer">
+                    <div class="cam-preview" id="camPreview">
+                        <video id="camStream" autoplay playsinline muted></video>
+                        <div class="rec-indicator" id="recIndicator" style="display:none;"><div class="rec-dot"></div>REC</div>
+                        <div class="rec-timer" id="recTimer" style="display:none;">00:00</div>
+                        <div class="no-cam" id="noCam"><span>📷</span> Click "Open Camera" to start</div>
+                    </div>
+                    <div class="cam-controls">
+                        <button class="cam-btn photo" onclick="capturePhoto()">📸 Take Photo</button>
+                        <button class="cam-btn record" id="recordBtn" onclick="toggleRecording()">🔴 Record Video</button>
+                        <button class="cam-btn upload" onclick="document.getElementById('fileUpload').click()">📁 Upload File</button>
+                        <button class="cam-btn stop" onclick="stopCamera()">⏹ Stop Camera</button>
+                        <input type="file" id="fileUpload" accept="image/*,video/*" capture="environment" multiple style="display:none" onchange="handleFileUpload(event)">
+                    </div>
+                    <div class="captured-gallery" id="capturedGallery"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="full-width">
+            <button onclick="submitReport()">Submit Secure Report</button>
+            <p id="result"></p>
+        </div>
+
+        <!-- ACTIVE REPORTS (live staff updates) -->
+        <div class="full-width" id="active-reports-section" style="margin-top: 10px;"></div>
+
+        <!-- COMPLETED REPORTS (final results) -->
+        <div class="full-width" id="completed-reports-section" style="margin-top: 5px;"></div>
+    </div>
+</div>
+
+</div> <!-- end main-content -->
+
+<!-- EVIDENCE LIGHTBOX -->
+<div class="evidence-lightbox" id="evidenceLightbox" onclick="closeLightbox()">
+    <button class="close-lb" onclick="closeLightbox()">✕</button>
+    <img id="lightboxImg" src="" alt="Evidence">
+</div>
+
+<!-- GOLD FOOTER -->
+<footer class="gold-footer">
+    © 2026 VoiceVault • Ramachandra College of Engineering, Eluru • All Rights Reserved
+</footer>
+
+
+<script>
+
+// ══════════════════════════════════════════════════════════
+// VOICEVAULT — STUDENT PORTAL (LIVE STATUS EDITION)
+// ══════════════════════════════════════════════════════════
+
+// ── SPLASH ──
+window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('splashOverlay').classList.add('gone'), 2400);
+    initParticles();
+    typeWelcome();
+});
+
+// ── PARTICLES ──
+function initParticles() {
+    const container = document.getElementById('particles');
+    const colors = ['#38bdf8', '#818cf8', '#a78bfa', '#34d399', '#fb923c'];
+    for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 4 + 2;
+        p.style.width = size + 'px'; p.style.height = size + 'px';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+        p.style.animationDelay = (Math.random() * 10) + 's';
+        container.appendChild(p);
+    }
+}
+
+// ── TYPING ──
+function typeWelcome() {
+    const text = "Welcome to VoiceVault";
+    const el = document.getElementById('welcomeTitle');
+    el.innerHTML = ''; let i = 0;
+    function typeChar() {
+        if (i < text.length) { el.innerHTML = text.substring(0, i + 1) + '<span class="typing-cursor"></span>'; i++; setTimeout(typeChar, 60 + Math.random() * 40); }
+        else { setTimeout(() => { el.innerHTML = text; }, 2000); }
+    }
+    setTimeout(typeChar, 2600);
+}
+
+// ── TOAST ──
+function showToast(msg, type = 'info') {
+    const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+    const container = document.getElementById('toasts');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => { toast.classList.add('out'); setTimeout(() => toast.remove(), 400); }, 3500);
+}
+
+// ── CONFETTI ──
+function fireConfetti() {
+    const colors = ['#38bdf8', '#818cf8', '#34d399', '#fb923c', '#f43f5e', '#fbbf24', '#a78bfa'];
+    for (let i = 0; i < 80; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.width = (Math.random() * 10 + 5) + 'px';
+        piece.style.height = (Math.random() * 10 + 5) + 'px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.animation = `confettiFall ${Math.random() * 2.5 + 2}s ease-out forwards`;
+        piece.style.animationDelay = Math.random() * 0.8 + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 5000);
+    }
+}
+
+// ── CELEBRATION / REJECTION POPUP ──
+function showCelebration(status, type) {
+    const overlay = document.getElementById('celebOverlay');
+    const icon = document.getElementById('celebIcon');
+    const title = document.getElementById('celebTitle');
+    const msg = document.getElementById('celebMsg');
+    const btn = document.getElementById('celebClose');
+
+    if (status === 'solved' || status === 'accepted' || status === 'thanks') {
+        // POSITIVE — Celebration!
+        if (status === 'solved') {
+            icon.textContent = '🎉';
+            title.textContent = 'Your Complaint is Solved!';
+            msg.textContent = 'Great news! The staff has resolved your complaint. Thank you for voicing out!';
+        } else if (status === 'accepted') {
+            icon.textContent = '🌟';
+            title.textContent = 'Suggestion Accepted!';
+            msg.textContent = 'Amazing! Your suggestion has been accepted. Your voice matters!';
+        } else {
+            icon.textContent = '🙏';
+            title.textContent = 'Thank You!';
+            msg.textContent = 'Your appreciation has been noted. Keep spreading positivity!';
+        }
+        title.className = 'celeb-title positive';
+        btn.className = 'celeb-close positive';
+        btn.textContent = '🎊 Awesome!';
+        fireConfetti();
+    } else {
+        // NEGATIVE — Rejection
+        icon.textContent = '😔';
+        if (type === 'Suggestion') {
+            title.textContent = 'Suggestion Not Accepted';
+            msg.textContent = 'Unfortunately, your suggestion was not accepted this time. Don\'t give up — keep sharing your ideas!';
+        } else {
+            title.textContent = 'Report Rejected';
+            msg.textContent = 'Your report was reviewed but not accepted. If you feel this is wrong, please resend with more details.';
+        }
+        title.className = 'celeb-title negative';
+        btn.className = 'celeb-close negative';
+        btn.textContent = '😔 Understood';
+    }
+
+    overlay.classList.add('visible');
+}
+
+function closeCelebration() {
+    document.getElementById('celebOverlay').classList.remove('visible');
+}
+
+// ── RIPPLE ──
+document.addEventListener('click', (e) => {
+    if (e.target.tagName === 'BUTTON' && !e.target.classList.contains('theme-btn')) {
+        const btn = e.target; const ripple = document.createElement('span');
+        ripple.className = 'ripple'; const rect = btn.getBoundingClientRect();
+        ripple.style.left = (e.clientX - rect.left) + 'px'; ripple.style.top = (e.clientY - rect.top) + 'px';
+        ripple.style.width = ripple.style.height = Math.max(rect.width, rect.height) + 'px';
+        btn.appendChild(ripple); setTimeout(() => ripple.remove(), 600);
+    }
+});
+
+
+// ── THEME ──
+function setTheme(themeName) {
+    if (themeName === 'default') document.body.removeAttribute('data-theme');
+    else document.body.setAttribute('data-theme', themeName);
+    document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+}
+
+
+// ══════════════════════════════════════════════════════════
+// SUPABASE
+// ══════════════════════════════════════════════════════════
+
+const STAFF_PASS = "STAFF123";
+const SUPABASE_URL = "https://nropyxrxbjgmpxhzsldr.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5yb3B5eHJ4YmpnbXB4aHpzbGRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2MDUwNzksImV4cCI6MjA4ODE4MTA3OX0.OIgstLDCP2fRTehcloptchKUPBXKSDGXxWRclHR40xo";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentID = "";
+// Track previously seen completed IDs so we can trigger celebration for NEW ones
+let seenCompletedIds = new Set();
+let isFirstLoad = true;
+
+
+// ── CHECK ID ──
+async function checkID() {
+    const id = document.getElementById("studentID").value.trim();
+    if (id === "") { document.getElementById("msg").innerText = "Enter Student ID"; return; }
+    currentID = id;
+    const { data, error } = await supabaseClient.from("students").select("*").eq("student_id", id);
+    if (error || !data || data.length === 0) { document.getElementById("msg").innerText = "Invalid Student ID"; showToast("Student ID not found", "error"); return; }
+    document.getElementById("idBox").classList.add("hidden");
+    if (data[0].passkey == null) document.getElementById("createBox").classList.remove("hidden");
+    else document.getElementById("loginBox").classList.remove("hidden");
+}
+
+// ── LOGIN ──
+async function login() {
+    const pass = document.getElementById("passkey").value.trim();
+    if (pass === "") { showToast("Enter password", "error"); return; }
+    const { data } = await supabaseClient.from("students").select("*").eq("student_id", currentID);
+    if (data[0].passkey === pass) { showToast("Login successful!", "success"); openPortal(); loadReports(); }
+    else showToast("Wrong password", "error");
+}
+
+// ── CREATE PASSWORD ──
+async function createPass() {
+    const staff = document.getElementById("staffPass").value.trim();
+    const newPass = document.getElementById("newPass").value.trim();
+    if (staff !== STAFF_PASS) { showToast("Staff verification failed", "error"); return; }
+    if (newPass.length < 4) { showToast("Min 4 characters", "error"); return; }
+    await supabaseClient.from("students").update({ passkey: newPass }).eq("student_id", currentID);
+    showToast("Password created! Login again.", "success");
+    setTimeout(() => location.reload(), 2000);
+}
+
+// ── OPEN PORTAL ──
+function openPortal() {
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("portal").classList.remove("hidden");
+    document.getElementById("greetId").textContent = currentID;
+}
+
+// ── LOGOUT ──
+function logoutStudent() { if (confirm("Logout?")) location.reload(); }
+
+
+// ── SUBMIT REPORT (with evidence + storage backup) ──
+async function submitReport() {
+    const type = document.getElementById("type").value;
+    const level = document.getElementById("level").value;
+    const message = document.getElementById("message").value.trim();
+    if (message === "") { showToast("Enter a message first", "error"); return; }
+
+    // Collect ALL evidence (images + videos)
+    let evidenceData = null;
+    const validFiles = capturedFiles.filter(f => f !== null);
+
+    if (validFiles.length > 0) {
+        showToast('Processing evidence...', 'info');
+        const evidenceItems = [];
+        const timestamp = Date.now();
+
+        for (let i = 0; i < Math.min(validFiles.length, 5); i++) {
+            const f = validFiles[i];
+            const item = { type: f.type, name: f.name };
+
+            // Upload to Supabase Storage as backup
+            try {
+                const ext = f.type === 'image' ? 'jpg' : 'webm';
+                const storagePath = `${currentID}/${timestamp}_${i}.${ext}`;
+                let uploadBlob = f.blob;
+
+                // Compress images before upload
+                if (f.type === 'image') {
+                    const compressedBase64 = await compressImage(f.url, 800, 0.7);
+                    item.base64 = compressedBase64;
+                    // Convert base64 to blob for storage
+                    const resp = await fetch(compressedBase64);
+                    uploadBlob = await resp.blob();
+                }
+
+                const { data: storageData, error: storageErr } = await supabaseClient.storage
+                    .from('evidence')
+                    .upload(storagePath, uploadBlob, { upsert: true });
+
+                if (!storageErr && storageData) {
+                    const { data: urlData } = supabaseClient.storage
+                        .from('evidence')
+                        .getPublicUrl(storagePath);
+                    item.url = urlData.publicUrl;
+                }
+            } catch(e) {
+                console.log('Storage upload skipped:', e.message);
+            }
+
+            // For images without storage, keep base64
+            if (f.type === 'image' && !item.base64) {
+                item.base64 = await compressImage(f.url, 600, 0.6);
+            }
+
+            evidenceItems.push(item);
+        }
+
+        evidenceData = JSON.stringify(evidenceItems);
+    }
+
+    const initialStatus = (type === 'Appreciation') ? 'thanks' : 'pending';
+    await supabaseClient.from("reports").insert([{
+        student_id: currentID, type: type, severity: level, message: message,
+        evidence: evidenceData,
+        status: initialStatus, created_at: new Date().toISOString()
+    }]);
+
+    document.getElementById("result").innerText = "✅ Submitted!";
+    document.getElementById("message").value = "";
+
+    // FULL CLEANUP — hide all evidence to prevent leaks
+    capturedFiles = [];
+    document.getElementById('capturedGallery').innerHTML = '';
+    // Close camera panel
+    stopCamera();
+    const camContainer = document.getElementById('camContainer');
+    if (camContainer) camContainer.classList.remove('open');
+    const toggleBtn = document.getElementById('evidenceToggle');
+    if (toggleBtn) { toggleBtn.classList.remove('active'); toggleBtn.textContent = 'Open Camera'; }
+
+    showToast(validFiles.length > 0 ? "Report + evidence submitted!" : "Report submitted!", "success");
+    fireConfetti();
+    loadReports();
+}
+
+// Compress image to max width and JPEG quality
+function compressImage(url, maxWidth, quality) {
+    return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const ratio = Math.min(maxWidth / img.width, 1);
+            canvas.width = img.width * ratio;
+            canvas.height = img.height * ratio;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = url;
+    });
+}
+
+
+// ══════════════════════════════════════════════════════════
+// LOAD REPORTS — LIVE STATUS FROM STAFF
+// Shows real-time status: pending → accepted/rejected/solved
+// Staff can change multiple times, student always sees latest
+// ══════════════════════════════════════════════════════════
+
+async function loadReports() {
+    const activeContainer = document.getElementById("active-reports-section");
+    const completedContainer = document.getElementById("completed-reports-section");
+    activeContainer.innerHTML = '';
+    completedContainer.innerHTML = '';
+    const now = new Date();
+
+    let pendingCount = 0, resolvedCount = 0, totalCount = 0;
+
+    // ── 1. ACTIVE REPORTS (from "reports" table) ──
+    const { data: active } = await supabaseClient
+        .from('reports').select('*').eq('student_id', currentID)
+        .order('created_at', { ascending: false });
+
+    if (active && active.length > 0) {
+        activeContainer.innerHTML = '<div class="section-label">🔔 Active Reports <span class="badge">' + active.length + '</span></div>';
+        totalCount += active.length;
+
+        for (let report of active) {
+            const diffDays = Math.ceil(Math.abs(now - new Date(report.created_at)) / (1000*60*60*24));
+
+            // 7-day timeout for pending only
+            if (report.status === 'pending' && diffDays > 7) {
+                await supabaseClient.from('reports').update({ status: 'ignored' }).eq('id', report.id);
+                report.status = 'ignored';
+            }
+
+            if (report.status === 'pending') pendingCount++;
+
+            const card = document.createElement('div');
+            const time = new Date(report.created_at);
+            const timeStr = time.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const typeClass = `tag-${report.type.toLowerCase()}`;
+
+            let statusHtml = '';
+            let cardColor = 'yellow';
+
+            switch(report.status) {
+                case 'pending':
+                    statusHtml = `<div class="status-block pending-tag"><span class="live-dot yellow"></span>⏳ Pending Review</div>`;
+                    cardColor = 'yellow';
+                    break;
+                case 'thanks':
+                    statusHtml = `<div class="status-block positive"><span class="live-dot green"></span>🙏 THANKS</div>`;
+                    cardColor = 'green';
+                    resolvedCount++;
+                    break;
+                case 'accepted':
+                    statusHtml = `<div class="status-block accepted-tag"><span class="live-dot blue"></span>✅ Staff Accepted</div>
+                                  <div style="font-size: 12px; color: #94a3b8; margin-top: 6px;">⏳ Waiting for staff to finalize...</div>`;
+                    cardColor = 'blue';
+                    break;
+                case 'rejected':
+                    statusHtml = `<div class="status-block rejected-tag"><span class="live-dot red"></span>❌ Staff Rejected</div>
+                                  <div style="font-size: 12px; color: #94a3b8; margin-top: 6px;">⏳ Staff may still change this...</div>`;
+                    cardColor = 'red';
+                    break;
+                case 'solved':
+                    statusHtml = `<div class="status-block solved-tag"><span class="live-dot green"></span>🎉 Staff Marked Solved</div>
+                                  <div style="font-size: 12px; color: #94a3b8; margin-top: 6px;">⏳ Waiting for staff to finalize...</div>`;
+                    cardColor = 'green';
+                    break;
+                case 'ignored':
+                    statusHtml = `
+                        <div class="status-block timeout"><span class="live-dot red"></span>😔 WE DIDN'T FOCUS ON U</div>
+                        <p class="timeout-msg">Please resend your "${report.type}" again</p>
+                        <button onclick="loseTrust('${report.id}')" class="trust-btn">🚫 Lost Trust</button>
+                        <button onclick="resendReport('${report.type}','${report.severity}')" class="resend-btn">🔄 Resend</button>`;
+                    cardColor = 'grey';
+                    break;
+                case 'trust_lost':
+                    statusHtml = `<div class="status-block trust-lost-tag">⚠️ User Lost Trust</div>`;
+                    cardColor = 'grey';
+                    break;
+                default:
+                    statusHtml = `<div class="status-block pending-tag">${report.status}</div>`;
+            }
+
+
+            card.className = 'report-card color-' + cardColor;
+            card.innerHTML = `
+                <div class="report-card-header">
+                    <span class="report-type-tag ${typeClass}">${report.type}</span>
+                    <span class="report-time">${timeStr}</span>
+                </div>
+                <div class="report-status">${statusHtml}</div>
+            `;
+            activeContainer.appendChild(card);
+        }
+    }
+
+    // ── 2. COMPLETED REPORTS (from "completed" table) ──
+    const { data: done } = await supabaseClient
+        .from('completed').select('*').eq('student_id', currentID)
+        .order('completed_at', { ascending: false });
+
+    if (done && done.length > 0) {
+        completedContainer.innerHTML = '<div class="section-label">✅ Completed Reports <span class="badge">' + done.length + '</span></div>';
+        totalCount += done.length;
+
+        for (let report of done) {
+            const daysSinceDone = Math.ceil(Math.abs(now - new Date(report.completed_at)) / (1000*60*60*24));
+            if (daysSinceDone > 7) {
+                await supabaseClient.from('completed').delete().eq('id', report.id);
+                continue;
+            }
+
+            resolvedCount++;
+            const time = new Date(report.completed_at);
+            const timeStr = time.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const typeClass = `tag-${report.type.toLowerCase()}`;
+
+            // Trigger celebration for NEW completed reports
+            if (!isFirstLoad && !seenCompletedIds.has(report.id)) {
+                showCelebration(report.status, report.type);
+            }
+            seenCompletedIds.add(report.id);
+
+            let statusHtml = '';
+            if (report.status === 'solved') {
+                statusHtml = `<div class="status-block positive">🎉 Complaint Solved!</div>`;
+            } else if (report.status === 'accepted') {
+                statusHtml = `<div class="status-block positive">✅ Suggestion Accepted!</div>`;
+            } else if (report.status === 'rejected') {
+                statusHtml = `<div class="status-block negative">❌ ${report.type} Rejected</div>`;
+            } else if (report.status === 'thanks') {
+                statusHtml = `<div class="status-block positive">🙏 Thanks Noted!</div>`;
+            } else {
+                statusHtml = `<div class="status-block positive">✅ Completed</div>`;
+            }
+
+
+            const card = document.createElement('div');
+            card.className = 'report-card color-' + report.color;
+            card.innerHTML = `
+                <div class="report-card-header">
+                    <span class="report-type-tag ${typeClass}">${report.type}</span>
+                    <span class="report-time">✅ ${timeStr}</span>
+                </div>
+                <div class="report-status">${statusHtml}</div>
+            `;
+            completedContainer.appendChild(card);
+        }
+    }
+
+    // Update stats
+    document.getElementById('statPending').textContent = pendingCount;
+    document.getElementById('statResolved').textContent = resolvedCount;
+    document.getElementById('statTotal').textContent = totalCount;
+
+    // After first load, mark as no longer first
+    isFirstLoad = false;
+}
+
+
+// ── LOST TRUST ──
+async function loseTrust(reportId) {
+    if (!confirm("Are you sure? This action cannot be undone.")) return;
+    showToast("We are sorry we lost your trust.", "error");
+    await supabaseClient.from('reports').update({ status: 'trust_lost' }).eq('id', reportId);
+    loadReports();
+}
+
+// ── RESEND ──
+function resendReport(type, severity) {
+    document.getElementById("type").value = type;
+    document.getElementById("level").value = severity;
+    document.getElementById("message").value = "";
+    document.getElementById("message").focus();
+    document.getElementById("result").innerText = "📝 Type your new message and submit again.";
+    document.getElementById("portal").scrollIntoView({ behavior: 'smooth' });
+    showToast("Resend with a new message", "info");
+}
+
+
+// ══════════════════════════════════════════════════════════
+// EVIDENCE CAPTURE — CAMERA + VIDEO RECORDING
+// ══════════════════════════════════════════════════════════
+
+let camStream = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+let isRecording = false;
+let recordTimerInterval = null;
+let recordSeconds = 0;
+let capturedFiles = [];
+
+// Toggle evidence panel
+function toggleEvidence() {
+    const container = document.getElementById('camContainer');
+    const btn = document.getElementById('evidenceToggle');
+    if (container.classList.contains('open')) {
+        stopCamera();
+        container.classList.remove('open');
+        btn.classList.remove('active');
+        btn.textContent = 'Open Camera';
+    } else {
+        container.classList.add('open');
+        btn.classList.add('active');
+        btn.textContent = 'Close Camera';
+        startCamera();
+    }
+}
+
+// Start camera stream — with full fallback chain
+async function startCamera() {
+    const noCam = document.getElementById('noCam');
+    const video = document.getElementById('camStream');
+    noCam.innerHTML = '<span>⏳</span> Starting camera...';
+
+    // Check if browser supports camera at all
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Your browser does not support camera access. Use Chrome or Edge.', 'error');
+        noCam.innerHTML = '<span>⚠️</span> Browser not supported<br><small style="color:rgba(255,255,255,0.3); margin-top:6px;">Use Chrome, Edge, or Firefox</small>';
+        return;
+    }
+
+    // Try 3 camera modes in sequence: rear → front → any
+    const attempts = [
+        { video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true },
+        { video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true },
+        { video: true, audio: true }
+    ];
+
+    for (let i = 0; i < attempts.length; i++) {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia(attempts[i]);
+            camStream = stream;
+            video.srcObject = stream;
+            video.style.display = 'block';
+            noCam.style.display = 'none';
+            showToast('📸 Camera ready!', 'success');
+            return;
+        } catch (err) {
+            // If last attempt also failed, show detailed error
+            if (i === attempts.length - 1) {
+                console.error('Camera error:', err.name, err.message);
+                let errorMsg = '';
+                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                    errorMsg = '<span>🚫</span> Camera blocked!<br><small style="color:rgba(255,255,255,0.4); margin-top:8px; display:block; line-height:1.5;">Click 🔒 icon in address bar<br>→ Allow Camera & Microphone<br>→ Reload the page</small>';
+                    showToast('Camera permission denied. Click the lock icon in address bar to allow.', 'error');
+                } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                    errorMsg = '<span>📷</span> No camera found<br><small style="color:rgba(255,255,255,0.3); margin-top:6px;">Connect a camera and try again</small>';
+                    showToast('No camera detected on this device.', 'error');
+                } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+                    errorMsg = '<span>⚠️</span> Camera is busy<br><small style="color:rgba(255,255,255,0.3); margin-top:6px;">Close other apps using the camera</small>';
+                    showToast('Camera is being used by another app. Close it and try again.', 'error');
+                } else if (err.name === 'OverconstrainedError') {
+                    errorMsg = '<span>⚠️</span> Camera not compatible';
+                    showToast('Camera constraints not supported.', 'error');
+                } else {
+                    errorMsg = `<span>❌</span> Camera error<br><small style="color:rgba(255,255,255,0.3); margin-top:6px;">${err.message || 'Unknown error'}</small>`;
+                    showToast('Camera error: ' + (err.message || err.name), 'error');
+                }
+                noCam.style.display = 'flex';
+                noCam.innerHTML = errorMsg;
+            }
+        }
+    }
+}
+
+// Stop camera
+function stopCamera() {
+    if (isRecording) toggleRecording();
+    if (camStream) {
+        camStream.getTracks().forEach(track => track.stop());
+        camStream = null;
+    }
+    const video = document.getElementById('camStream');
+    video.srcObject = null;
+    video.style.display = 'none';
+    document.getElementById('noCam').style.display = 'flex';
+    document.getElementById('noCam').innerHTML = '<span>📷</span> Camera stopped';
+}
+
+// Capture photo
+function capturePhoto() {
+    if (!camStream) { showToast('Start the camera first!', 'error'); return; }
+    const video = document.getElementById('camStream');
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+
+    canvas.toBlob(blob => {
+        const timestamp = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const fileName = `Evidence_Photo_${timestamp.replace(/:/g, '-')}.png`;
+        const url = URL.createObjectURL(blob);
+        const sizeKB = (blob.size / 1024).toFixed(1);
+
+        capturedFiles.push({ name: fileName, url, blob, type: 'image' });
+        addToGallery(fileName, url, sizeKB, 'image', capturedFiles.length - 1);
+        showToast('📸 Photo captured!', 'success');
+
+        // Flash effect
+        const preview = document.getElementById('camPreview');
+        preview.style.boxShadow = '0 0 40px rgba(255,255,255,0.5)';
+        setTimeout(() => preview.style.boxShadow = 'none', 300);
+    }, 'image/png');
+}
+
+// Toggle video recording
+function toggleRecording() {
+    if (!camStream) { showToast('Start the camera first!', 'error'); return; }
+
+    if (!isRecording) {
+        // Start recording
+        recordedChunks = [];
+        const options = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? { mimeType: 'video/webm;codecs=vp9' } : { mimeType: 'video/webm' };
+        mediaRecorder = new MediaRecorder(camStream, options);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const timestamp = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const fileName = `Evidence_Video_${timestamp.replace(/:/g, '-')}.webm`;
+            const url = URL.createObjectURL(blob);
+            const sizeMB = (blob.size / (1024 * 1024)).toFixed(2);
+
+            capturedFiles.push({ name: fileName, url, blob, type: 'video' });
+            addToGallery(fileName, url, sizeMB + ' MB', 'video', capturedFiles.length - 1);
+            showToast('🎬 Video saved!', 'success');
+        };
+        mediaRecorder.start();
+        isRecording = true;
+
+        // Update UI
+        document.getElementById('recordBtn').innerHTML = '⏹ Stop Recording';
+        document.getElementById('recordBtn').classList.add('recording');
+        document.getElementById('recIndicator').style.display = 'flex';
+        document.getElementById('recTimer').style.display = 'block';
+
+        // Timer
+        recordSeconds = 0;
+        recordTimerInterval = setInterval(() => {
+            recordSeconds++;
+            const mins = String(Math.floor(recordSeconds / 60)).padStart(2, '0');
+            const secs = String(recordSeconds % 60).padStart(2, '0');
+            document.getElementById('recTimer').textContent = `${mins}:${secs}`;
+        }, 1000);
+
+        showToast('🔴 Recording started...', 'info');
+    } else {
+        // Stop recording
+        mediaRecorder.stop();
+        isRecording = false;
+        clearInterval(recordTimerInterval);
+
+        document.getElementById('recordBtn').innerHTML = '🔴 Record Video';
+        document.getElementById('recordBtn').classList.remove('recording');
+        document.getElementById('recIndicator').style.display = 'none';
+        document.getElementById('recTimer').style.display = 'none';
+    }
+}
+
+// Add item to gallery
+function addToGallery(name, url, size, type, index) {
+    const gallery = document.getElementById('capturedGallery');
+    const item = document.createElement('div');
+    item.className = 'captured-item';
+    item.id = `cap-item-${index}`;
+
+    if (type === 'image') {
+        item.innerHTML = `
+            <img src="${url}" class="captured-thumb" alt="Evidence">
+            <div class="captured-info">
+                <div class="cap-name">📸 ${name}</div>
+                <div class="cap-size">${size} KB</div>
+            </div>
+            <div class="cap-actions">
+                <button class="cap-btn download" onclick="downloadFile(${index})">⬇️ Save</button>
+                <button class="cap-btn delete" onclick="removeCapture(${index})">🗑️</button>
+            </div>
+        `;
+    } else {
+        item.innerHTML = `
+            <video src="${url}" class="captured-thumb" style="object-fit:cover;"></video>
+            <div class="captured-info">
+                <div class="cap-name">🎬 ${name}</div>
+                <div class="cap-size">${size}</div>
+            </div>
+            <div class="cap-actions">
+                <button class="cap-btn download" onclick="downloadFile(${index})">⬇️ Save</button>
+                <button class="cap-btn delete" onclick="removeCapture(${index})">🗑️</button>
+            </div>
+        `;
+    }
+    gallery.appendChild(item);
+}
+
+// Download file
+function downloadFile(index) {
+    const file = capturedFiles[index];
+    if (!file) return;
+    const a = document.createElement('a');
+    a.href = file.url;
+    a.download = file.name;
+    a.click();
+    showToast(`⬇️ Downloading ${file.name}`, 'success');
+}
+
+// Remove capture
+function removeCapture(index) {
+    const item = document.getElementById(`cap-item-${index}`);
+    if (item) { item.style.animation = 'toastOut 0.3s ease forwards'; setTimeout(() => item.remove(), 300); }
+    if (capturedFiles[index]) { URL.revokeObjectURL(capturedFiles[index].url); capturedFiles[index] = null; }
+    showToast('🗑️ Evidence removed', 'info');
+}
+
+// Handle file upload (works on ALL devices — even without camera API)
+function handleFileUpload(event) {
+    const files = event.target.files;
+    for (let file of files) {
+        if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+            showToast('Only images and videos allowed', 'error');
+            continue;
+        }
+        const url = URL.createObjectURL(file);
+        const size = file.size < 1024 * 1024
+            ? (file.size / 1024).toFixed(1) + ' KB'
+            : (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+        const type = file.type.startsWith('image/') ? 'image' : 'video';
+        capturedFiles.push({ name: file.name, url, blob: file, type });
+        addToGallery(file.name, url, size, type, capturedFiles.length - 1);
+    }
+    if (files.length > 0) showToast(`📁 ${files.length} file(s) added!`, 'success');
+    event.target.value = ''; // reset input
+}
+
+// Evidence lightbox
+function openLightbox(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('evidenceLightbox').classList.add('visible');
+}
+function closeLightbox() {
+    document.getElementById('evidenceLightbox').classList.remove('visible');
+    document.getElementById('lightboxImg').src = '';
+}
+// ── AUTO-REFRESH every 10 seconds to catch live staff updates ──
+setInterval(() => {
+    if (!document.getElementById('portal').classList.contains('hidden')) {
+        loadReports();
+    }
+}, 10000);
+
+</script>
+
+</body>
+</html>
